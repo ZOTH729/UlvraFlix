@@ -28,66 +28,39 @@ const videoMessage = document.querySelector("#videoMessage");
 let activeTitle = null;
 let availableStreams = [];
 let bufferSession = 0;
-let waitingForBuffer = false;
-const BUFFER_TARGET = 0.30;
 
-function getBufferedSeconds() {
-  const duration = mediaPlayer.duration;
-  if (!Number.isFinite(duration) || duration <= 0 || !mediaPlayer.buffered.length) return 0;
+function getBufferedAhead() {
+  const current = mediaPlayer.currentTime || 0;
+  const ranges = mediaPlayer.buffered;
 
-  for (let index = 0; index < mediaPlayer.buffered.length; index++) {
-    const start = mediaPlayer.buffered.start(index);
-    const end = mediaPlayer.buffered.end(index);
-    if (start <= 0.5) return Math.max(0, end - start);
+  for (let index = 0; index < ranges.length; index++) {
+    const start = ranges.start(index);
+    const end = ranges.end(index);
+    if (current >= start - 0.25 && current <= end) return Math.max(0, end - current);
   }
   return 0;
 }
 
-function updateBufferProgress() {
-  if (!waitingForBuffer) return;
-
-  const duration = mediaPlayer.duration;
-  if (!Number.isFinite(duration) || duration <= 0) {
-    playerStatus.textContent = "Preparando vídeo... aguardando informações da duração.";
-    return;
-  }
-
-  const bufferedSeconds = getBufferedSeconds();
-  const targetSeconds = duration * BUFFER_TARGET;
-  const percent = Math.min(100, Math.floor((bufferedSeconds / targetSeconds) * 100));
-  const bufferedPercent = Math.min(100, Math.floor((bufferedSeconds / duration) * 100));
-
-  playerStatus.textContent =
-    `Preparando reprodução: ${bufferedPercent}% carregado. Meta: 30% (${percent}% da meta).`;
-
-  if (bufferedSeconds >= targetSeconds) {
-    waitingForBuffer = false;
-    playerStatus.textContent = "Buffer inicial concluído. Iniciando reprodução...";
-    const session = bufferSession;
-    mediaPlayer.play().catch(() => {
-      if (session === bufferSession) {
-        playerStatus.textContent = "Buffer pronto. Pressione Play para iniciar a reprodução.";
-      }
-    });
+function updateBufferStatus() {
+  if (mediaPlayer.paused || mediaPlayer.ended) return;
+  const ahead = getBufferedAhead();
+  if (ahead < 3) {
+    playerStatus.textContent = "Buffer baixo. Aguardando a fonte...";
+  } else {
+    playerStatus.textContent = `Reproduzindo · ${Math.round(ahead)}s disponíveis no buffer.`;
   }
 }
 
-mediaPlayer.addEventListener("loadedmetadata", updateBufferProgress);
-mediaPlayer.addEventListener("progress", updateBufferProgress);
-mediaPlayer.addEventListener("timeupdate", updateBufferProgress);
+mediaPlayer.addEventListener("progress", updateBufferStatus);
+mediaPlayer.addEventListener("timeupdate", updateBufferStatus);
 mediaPlayer.addEventListener("playing", () => {
-  waitingForBuffer = false;
   playerStatus.textContent = "Reproduzindo.";
 });
 mediaPlayer.addEventListener("waiting", () => {
-  if (!waitingForBuffer) playerStatus.textContent = "Aguardando dados da fonte...";
+  playerStatus.textContent = "Buffer esgotado. Aguardando novos dados da fonte...";
 });
 mediaPlayer.addEventListener("stalled", () => {
-  if (waitingForBuffer) {
-    playerStatus.textContent = "A fonte pausou o envio de dados. O pré-carregamento será retomado quando houver novos dados.";
-  } else {
-    playerStatus.textContent = "A fonte está demorando para enviar dados.";
-  }
+  playerStatus.textContent = "A fonte interrompeu temporariamente o envio de dados.";
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();
@@ -292,7 +265,6 @@ async function openDetails(type, id) {
 async function startPlayback(type, id, title) {
   if (!id) return;
   bufferSession++;
-  waitingForBuffer = false;
   playerTitle.textContent = title || "Reprodução";
   playerStatus.textContent = "Buscando fontes compatíveis...";
   videoMessage.hidden = true;
@@ -340,14 +312,17 @@ function loadSelectedStream() {
   if (!stream) return;
 
   bufferSession++;
-  waitingForBuffer = true;
   mediaPlayer.pause();
   mediaPlayer.preload = "auto";
   mediaPlayer.src = stream.url;
   mediaPlayer.load();
-  playerStatus.textContent = "Conectando à fonte e preparando o pré-buffer de 30%...";
+  playerStatus.textContent = "Carregando fonte...";
   videoMessage.hidden = true;
-  updateBufferProgress();
+
+  // Não bloqueia a reprodução esperando uma porcentagem fixa do arquivo.
+  mediaPlayer.play().catch(() => {
+    playerStatus.textContent = "Fonte carregada. Pressione Play para iniciar.";
+  });
 }
 
 watchButton.addEventListener("click", () => {
@@ -356,7 +331,6 @@ watchButton.addEventListener("click", () => {
 
 sourceSelect.addEventListener("change", loadSelectedStream);
 mediaPlayer.addEventListener("error", () => {
-  waitingForBuffer = false;
   playerStatus.textContent = "O navegador não conseguiu carregar esta fonte. Tente outra qualidade ou formato.";
 });
 document.querySelector("#backToDetails").addEventListener("click", () => {
