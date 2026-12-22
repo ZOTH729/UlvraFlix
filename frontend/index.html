@@ -80,6 +80,30 @@
         </div>
       </section>
 
+
+      <section class="player-page" id="playerPage" hidden>
+        <div class="player-topline">
+          <button class="back-button" id="backToDetails" type="button">← Voltar aos detalhes</button>
+          <div class="player-heading">
+            <p class="eyebrow">ULVRAFLIX PLAYER</p>
+            <h1 id="playerTitle">Reproduzindo</h1>
+          </div>
+        </div>
+        <div class="video-frame">
+          <video id="mediaPlayer" controls playsinline preload="metadata">
+            Seu navegador não oferece suporte ao player de vídeo.
+          </video>
+          <div class="video-message" id="videoMessage" hidden></div>
+        </div>
+        <div class="player-controls">
+          <label class="source-picker" for="sourceSelect">
+            <span>Fonte de reprodução</span>
+            <select id="sourceSelect"></select>
+          </label>
+          <p class="player-status" id="playerStatus">Buscando fontes compatíveis...</p>
+        </div>
+      </section>
+
       <section class="catalog-section" id="catalogo">
         <div class="section-heading">
           <div>
