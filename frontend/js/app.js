@@ -291,6 +291,8 @@ async function openDetails(type, id) {
 
 async function startPlayback(type, id, title) {
   if (!id) return;
+  bufferSession++;
+  waitingForBuffer = false;
   playerTitle.textContent = title || "Reprodução";
   playerStatus.textContent = "Buscando fontes compatíveis...";
   videoMessage.hidden = true;
