@@ -58,6 +58,41 @@ def fetch_meta(content_type, item_id):
     return meta
 
 
+def fetch_streams(content_type, item_id):
+    url = f"{FENIXFLIX_BASE_URL}/stream/{content_type}/{item_id}.json"
+    payload = fetch_json(url)
+    streams = payload.get("streams", [])
+    if not isinstance(streams, list):
+        raise ValueError("Formato de fontes inválido.")
+
+    playable = []
+    for stream in streams:
+        if not isinstance(stream, dict):
+            continue
+        hints = stream.get("behaviorHints") or {}
+        if hints.get("notWebReady") is True:
+            continue
+
+        media_url = stream.get("url")
+        if not isinstance(media_url, str):
+            continue
+        if not media_url.startswith("https://"):
+            continue
+
+        playable.append({
+            "name": stream.get("name") or "Fonte",
+            "title": stream.get("title") or stream.get("name") or "Fonte disponível",
+            "url": media_url,
+            "behaviorHints": {
+                "notWebReady": False,
+                "noProxy": hints.get("noProxy") is True,
+            },
+            "subtitles": stream.get("subtitles", []),
+        })
+
+    return playable
+
+
 @app.get("/")
 def index():
     return send_from_directory(FRONTEND_DIR, "index.html")
@@ -115,6 +150,29 @@ def meta():
     except (URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
         app.logger.warning("Falha ao consultar detalhes FenixFlix: %s", exc)
         return jsonify({"error": "Não foi possível consultar os detalhes."}), 502
+
+
+@app.get("/api/streams")
+def streams():
+    content_type = request.args.get("type", "").lower()
+    item_id = request.args.get("id", "").strip()
+
+    if content_type not in CONTENT_TYPES:
+        return jsonify({"error": "Tipo de conteúdo inválido."}), 400
+    if not item_id or not re.fullmatch(r"[A-Za-z0-9._-]+", item_id):
+        return jsonify({"error": "ID do título inválido."}), 400
+
+    try:
+        available = fetch_streams(content_type, item_id)
+        return jsonify({"streams": available, "source": "fenixflix"})
+    except HTTPError as exc:
+        if exc.code == 404:
+            return jsonify({"error": "Nenhuma fonte encontrada para este título.", "streams": []}), 404
+        app.logger.warning("Falha HTTP ao consultar fontes: %s", exc)
+        return jsonify({"error": "Não foi possível consultar as fontes de reprodução.", "streams": []}), 502
+    except (URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
+        app.logger.warning("Falha ao consultar fontes FenixFlix: %s", exc)
+        return jsonify({"error": "Não foi possível consultar as fontes de reprodução.", "streams": []}), 502
 
 
 if __name__ == "__main__":
