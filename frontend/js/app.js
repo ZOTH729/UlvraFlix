@@ -18,6 +18,15 @@ const detailStatus = document.querySelector("#detailStatus");
 const watchButton = document.querySelector("#watchButton");
 const episodeSection = document.querySelector("#episodesSection");
 const episodeList = document.querySelector("#episodeList");
+const playerPage = document.querySelector("#playerPage");
+const playerTitle = document.querySelector("#playerTitle");
+const mediaPlayer = document.querySelector("#mediaPlayer");
+const sourceSelect = document.querySelector("#sourceSelect");
+const playerStatus = document.querySelector("#playerStatus");
+const videoMessage = document.querySelector("#videoMessage");
+
+let activeTitle = null;
+let availableStreams = [];
 
 document.querySelector("#year").textContent = new Date().getFullYear();
 
@@ -34,10 +43,12 @@ const typeLabels = {
 
 function setView(view) {
   const showingDetails = view === "details";
-  hero.hidden = showingDetails;
-  catalogSection.hidden = showingDetails;
-  aboutSection.hidden = showingDetails;
+  const showingPlayer = view === "player";
+  hero.hidden = showingDetails || showingPlayer;
+  catalogSection.hidden = showingDetails || showingPlayer;
+  aboutSection.hidden = showingDetails || showingPlayer;
   detailPage.hidden = !showingDetails;
+  playerPage.hidden = !showingPlayer;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -123,6 +134,7 @@ async function loadCatalog() {
 async function openDetails(type, id) {
   if (!id || !typeLabels[type]) return;
   const requestId = ++detailRequest;
+  activeTitle = { type, id, meta: null };
   const hash = `#title=${encodeURIComponent(type)}/${encodeURIComponent(id)}`;
   if (window.location.hash !== hash) history.pushState(null, "", hash);
 
@@ -147,6 +159,9 @@ async function openDetails(type, id) {
     if (requestId !== detailRequest) return;
 
     const meta = data.meta || {};
+    activeTitle = { type, id, meta };
+    watchButton.disabled = false;
+    watchButton.textContent = "▶ Assistir";
     detailTitle.textContent = meta.name || "Título sem nome";
     detailDescription.textContent = meta.description || "Este título ainda não possui uma sinopse disponível.";
     makeMeta("Ano", meta.year);
@@ -175,8 +190,10 @@ async function openDetails(type, id) {
       if (videos.length) {
         episodeSection.hidden = false;
         videos.forEach((video) => {
-          const row = document.createElement("div");
+          const row = document.createElement("button");
+          row.type = "button";
           row.className = "episode-row";
+          row.addEventListener("click", () => startPlayback(type, video.id || id, video.title || video.name || meta.name));
           const number = document.createElement("span");
           number.className = "episode-number";
           number.textContent = video.episode ? `E${video.episode}` : "EP";
@@ -202,6 +219,83 @@ async function openDetails(type, id) {
     detailStatus.textContent = "O catálogo encontrou este título, mas a fonte não retornou seus metadados.";
   }
 }
+
+
+async function startPlayback(type, id, title) {
+  if (!id) return;
+  playerTitle.textContent = title || "Reprodução";
+  playerStatus.textContent = "Buscando fontes compatíveis...";
+  videoMessage.hidden = true;
+  sourceSelect.replaceChildren();
+  availableStreams = [];
+  mediaPlayer.pause();
+  mediaPlayer.removeAttribute("src");
+  mediaPlayer.load();
+  setView("player");
+
+  try {
+    const params = new URLSearchParams({ type, id });
+    const response = await fetch(`/api/streams?${params}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Não foi possível buscar fontes.");
+    availableStreams = (Array.isArray(data.streams) ? data.streams : []).filter((stream) =>
+      stream && typeof stream.url === "string" && stream.url.startsWith("https://")
+      && stream.behaviorHints?.notWebReady !== true
+    );
+
+    if (!availableStreams.length) {
+      throw new Error("Nenhuma fonte compatível com reprodução no navegador foi encontrada.");
+    }
+
+    availableStreams.forEach((stream, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = stream.title || stream.name || `Fonte ${index + 1}`;
+      sourceSelect.append(option);
+    });
+
+    playerStatus.textContent = `${availableStreams.length} fonte(s) compatível(is) encontrada(s).`;
+    loadSelectedStream();
+  } catch (error) {
+    console.error(error);
+    playerStatus.textContent = error.message;
+    videoMessage.textContent = error.message;
+    videoMessage.hidden = false;
+  }
+}
+
+function loadSelectedStream() {
+  const index = Number(sourceSelect.value || 0);
+  const stream = availableStreams[index];
+  if (!stream) return;
+
+  mediaPlayer.pause();
+  mediaPlayer.src = stream.url;
+  mediaPlayer.load();
+  playerStatus.textContent = stream.title || stream.name || "Fonte selecionada";
+  videoMessage.hidden = true;
+
+  const playRequest = mediaPlayer.play();
+  if (playRequest && typeof playRequest.catch === "function") {
+    playRequest.catch(() => {
+      playerStatus.textContent = "Fonte carregada. Pressione Play para iniciar ou verifique a compatibilidade do formato.";
+    });
+  }
+}
+
+watchButton.addEventListener("click", () => {
+  if (activeTitle) startPlayback(activeTitle.type, activeTitle.id, activeTitle.meta?.name);
+});
+
+sourceSelect.addEventListener("change", loadSelectedStream);
+mediaPlayer.addEventListener("error", () => {
+  playerStatus.textContent = "O navegador não conseguiu reproduzir esta fonte. Tente outra qualidade ou formato.";
+});
+document.querySelector("#backToDetails").addEventListener("click", () => {
+  mediaPlayer.pause();
+  setView("details");
+});
+
 
 function returnToCatalog() {
   detailRequest++;
