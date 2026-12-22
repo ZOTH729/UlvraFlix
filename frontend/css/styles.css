@@ -124,3 +124,106 @@ h2 { margin-bottom: 0; font: 600 30px 'Space Grotesk', sans-serif; letter-spacin
   .about-section { align-items: flex-start; flex-direction: column; gap: 18px; }
   .footer { align-items: flex-start; flex-direction: column; padding: 22px 0; }
 }
+
+
+/* Navegação e detalhes dos títulos */
+[hidden] { display: none !important; }
+.catalog-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.catalog-card:hover,
+.catalog-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: rgba(140,174,255,.48);
+  box-shadow: 0 14px 34px rgba(0,0,0,.28);
+  outline: none;
+}
+.catalog-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.detail-page { position: relative; min-height: 650px; overflow: hidden; }
+.detail-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 560px;
+  background-position: center 25%;
+  background-size: cover;
+  opacity: .72;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.8) 55%, transparent 100%);
+}
+.detail-content { position: relative; z-index: 1; padding: 26px 0 80px; }
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: rgba(9,11,16,.72);
+  color: #d5deed;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+.back-button:hover { border-color: rgba(140,174,255,.45); }
+.detail-main {
+  display: grid;
+  grid-template-columns: minmax(190px, 270px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+  max-width: 1050px;
+  min-height: 490px;
+  padding: 50px 4% 65px;
+}
+.detail-poster-wrap {
+  overflow: hidden;
+  border: 1px solid rgba(205,220,245,.17);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 24px 70px rgba(0,0,0,.42);
+}
+.detail-poster { display: block; width: 100%; aspect-ratio: 2/3; object-fit: cover; }
+.detail-copy { max-width: 690px; }
+.detail-copy .eyebrow { margin-bottom: 14px; }
+.detail-copy h1 {
+  margin: 0 0 18px;
+  font-size: clamp(34px, 5vw, 58px);
+  letter-spacing: -2.5px;
+  overflow-wrap: anywhere;
+}
+.detail-meta { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-bottom: 20px; color: #c2cde0; font-size: 12px; }
+.detail-meta span { position: relative; }
+.detail-meta span + span::before { content: "•"; position: absolute; left: -12px; color: #7185aa; }
+.detail-description { max-width: 650px; color: #c0c8d6; font-size: 14px; line-height: 1.85; white-space: pre-line; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+.detail-actions button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+.detail-status { margin-top: 14px; color: #8996aa; font-size: 11px; line-height: 1.6; }
+.episodes-section { padding: 38px 4% 20px; border-top: 1px solid var(--line); }
+.episodes-section .section-heading { margin-bottom: 20px; }
+.episode-list { display: grid; gap: 8px; }
+.episode-row { display: flex; align-items: center; gap: 16px; padding: 15px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.025); }
+.episode-number { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 7px; background: #18243b; color: #b9ceff; font: 600 13px 'Space Grotesk', sans-serif; }
+.episode-info h3 { margin: 0 0 5px; font-size: 13px; }
+.episode-info p { margin: 0; color: var(--muted); font-size: 11px; }
+
+@media (max-width: 700px) {
+  .detail-content { padding-top: 18px; }
+  .detail-main { grid-template-columns: 112px minmax(0, 1fr); gap: 18px; min-height: 0; padding: 42px 0 48px; align-items: start; }
+  .detail-copy h1 { font-size: 30px; letter-spacing: -1.4px; }
+  .detail-copy .eyebrow { font-size: 9px; letter-spacing: 1.4px; }
+  .detail-description { font-size: 12px; line-height: 1.7; }
+  .detail-meta { gap: 8px 15px; font-size: 10px; }
+  .detail-actions { grid-column: 1 / -1; }
+  .detail-actions .button { padding: 10px 12px; }
+  .episodes-section { padding: 28px 0 10px; }
+}
+@media (max-width: 420px) {
+  .detail-main { grid-template-columns: 1fr; }
+  .detail-poster-wrap { width: 132px; }
+  .detail-copy h1 { font-size: 34px; }
+}
