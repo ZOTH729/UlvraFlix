@@ -227,3 +227,69 @@ h2 { margin-bottom: 0; font: 600 30px 'Space Grotesk', sans-serif; letter-spacin
   .detail-poster-wrap { width: 132px; }
   .detail-copy h1 { font-size: 34px; }
 }
+
+
+/* Player de reprodução */
+.player-page { min-height: 650px; padding: 34px 0 90px; }
+.player-topline { display: flex; align-items: center; gap: 28px; margin-bottom: 26px; }
+.player-heading .eyebrow { margin-bottom: 7px; }
+.player-heading h1 { margin: 0; font-size: clamp(24px, 3vw, 36px); letter-spacing: -1.3px; }
+.video-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 220px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(205,220,245,.14);
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 24px 70px rgba(0,0,0,.3);
+}
+.video-frame video { display: block; width: 100%; height: 100%; max-height: 78vh; background: #000; }
+.video-message {
+  position: absolute;
+  inset: auto 20px 22px;
+  padding: 12px 15px;
+  border: 1px solid rgba(205,220,245,.16);
+  border-radius: 8px;
+  background: rgba(9,11,16,.9);
+  color: #d6dfed;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.player-controls { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 2px; }
+.source-picker { display: grid; gap: 8px; min-width: min(100%, 310px); color: var(--muted); font-size: 11px; }
+.source-picker select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.source-picker select:focus { border-color: rgba(140,174,255,.55); }
+.player-status { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: right; }
+.episode-row {
+  width: 100%;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.episode-row:hover, .episode-row:focus-visible {
+  border-color: rgba(140,174,255,.45);
+  background: rgba(140,174,255,.07);
+  outline: none;
+}
+@media (max-width: 620px) {
+  .player-page { padding-top: 20px; }
+  .player-topline { align-items: flex-start; flex-direction: column; gap: 18px; }
+  .video-frame { border-radius: 7px; }
+  .player-controls { align-items: stretch; flex-direction: column; }
+  .player-status { text-align: left; }
+}
