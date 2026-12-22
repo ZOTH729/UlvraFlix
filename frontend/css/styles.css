@@ -199,3 +199,24 @@ h2 { margin: 0; font: 700 clamp(24px,3vw,32px) 'Space Grotesk',sans-serif; lette
   .detail-copy h1 { font-size: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+.poster-play {
+  position: absolute;
+  z-index: 2;
+  right: 11px;
+  bottom: 11px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 50%;
+  background: rgba(7,15,25,.72);
+  color: #e7fbff;
+  opacity: 0;
+  transform: translateY(5px) scale(.92);
+  transition: opacity .2s,transform .2s;
+  backdrop-filter: blur(8px);
+}
+.poster-play svg { width: 15px; height: 15px; fill: currentColor; }
+.catalog-card:hover .poster-play,.catalog-card:focus-visible .poster-play { opacity: 1; transform: translateY(0) scale(1); }
