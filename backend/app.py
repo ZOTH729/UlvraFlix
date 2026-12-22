@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -21,16 +22,20 @@ CATALOGS = {
     "series": {"popular": "populares_fenix", "recent": "recentes_servidor", "new_episodes": "episodios_novos", "search": "busca_fenix"},
     "anime": {"popular": "populares_fenix", "search": "busca_fenix"},
 }
+CONTENT_TYPES = {"movie", "series", "anime"}
+
+
+def fetch_json(url):
+    req = Request(url, headers={"User-Agent": "UlvraFlix/0.2"})
+    with urlopen(req, timeout=20) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 
 def fetch_catalog(content_type, catalog_id, extra=None):
     url = f"{FENIXFLIX_BASE_URL}/catalog/{content_type}/{catalog_id}.json"
     if extra:
         url = f"{url}?{urlencode(extra)}"
-    req = Request(url, headers={"User-Agent": "UlvraFlix/0.1"})
-    with urlopen(req, timeout=15) as response:
-        payload = json.loads(response.read().decode("utf-8"))
-
+    payload = fetch_json(url)
     metas = payload.get("metas", [])
     if not isinstance(metas, list):
         raise ValueError("Formato de catálogo inválido.")
@@ -44,6 +49,15 @@ def fetch_catalog(content_type, catalog_id, extra=None):
     } for item in metas if isinstance(item, dict)]
 
 
+def fetch_meta(content_type, item_id):
+    url = f"{FENIXFLIX_BASE_URL}/meta/{content_type}/{item_id}.json"
+    payload = fetch_json(url)
+    meta = payload.get("meta")
+    if not isinstance(meta, dict):
+        raise ValueError("Metadados não encontrados para este título.")
+    return meta
+
+
 @app.get("/")
 def index():
     return send_from_directory(FRONTEND_DIR, "index.html")
@@ -51,7 +65,7 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return jsonify({"name": "UlvraFlix", "status": "online", "stage": "fenixflix-catalog"})
+    return jsonify({"name": "UlvraFlix", "status": "online", "stage": "title-details"})
 
 
 @app.get("/api/catalog")
@@ -74,10 +88,33 @@ def catalog():
         return jsonify({"error": "Seção não disponível para este tipo."}), 400
 
     try:
-        return jsonify({"items": fetch_catalog(content_type, catalog_id, extra), "source": "fenixflix", "type": content_type, "section": section})
-    except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+        items = fetch_catalog(content_type, catalog_id, extra)
+        return jsonify({"items": items, "source": "fenixflix", "type": content_type, "section": section})
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
         app.logger.warning("Falha ao consultar FenixFlix: %s", exc)
         return jsonify({"error": "Não foi possível consultar o catálogo FenixFlix.", "items": []}), 502
+
+
+@app.get("/api/meta")
+def meta():
+    content_type = request.args.get("type", "").lower()
+    item_id = request.args.get("id", "").strip()
+
+    if content_type not in CONTENT_TYPES:
+        return jsonify({"error": "Tipo de conteúdo inválido."}), 400
+    if not item_id or not re.fullmatch(r"[A-Za-z0-9._-]+", item_id):
+        return jsonify({"error": "ID do título inválido."}), 400
+
+    try:
+        return jsonify({"meta": fetch_meta(content_type, item_id), "source": "fenixflix"})
+    except HTTPError as exc:
+        if exc.code == 404:
+            return jsonify({"error": "Detalhes não encontrados para este título."}), 404
+        app.logger.warning("Falha HTTP ao consultar detalhes: %s", exc)
+        return jsonify({"error": "Não foi possível consultar os detalhes."}), 502
+    except (URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
+        app.logger.warning("Falha ao consultar detalhes FenixFlix: %s", exc)
+        return jsonify({"error": "Não foi possível consultar os detalhes."}), 502
 
 
 if __name__ == "__main__":
