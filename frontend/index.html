@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="UlvraFlix — descubra filmes e séries.">
+  <title>UlvraFlix</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="UlvraFlix início">
+        <span class="brand-mark">U</span>
+        <span>ulvra<span class="brand-light">flix</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <a class="active" href="#inicio">Início</a>
+        <a href="#filmes">Filmes</a>
+        <a href="#series">Séries</a>
+      </nav>
+      <div class="top-actions">
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Buscar títulos..." autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <button class="avatar" type="button" aria-label="Perfil">Z</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="inicio">
+        <div class="hero-content">
+          <p class="eyebrow"><span class="live-dot"></span> SEU PRÓXIMO PLAY COMEÇA AQUI</p>
+          <h1>Histórias que<br><span>merecem ser vistas.</span></h1>
+          <p class="hero-copy">Explore novos mundos, encontre seus próximos favoritos e aproveite cada história no seu ritmo.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#catalogo"><span>▶</span> Explorar catálogo</a>
+            <a class="button button-ghost" href="#sobre">Conhecer o projeto</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-core"><span>U</span></div>
+          <div class="art-caption">ULVRAFLIX <i>•</i> 001</div>
+        </div>
+        <div class="hero-index"><span>01</span><span class="index-line"></span><span>04</span></div>
+      </section>
+
+      <section class="catalog-section" id="catalogo">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DESCUBRA</p>
+            <h2>Explore o catálogo</h2>
+          </div>
+          <span class="section-note" id="resultCount">Catálogo em preparação</span>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filtrar catálogo">
+          <button class="filter-chip selected" data-filter="all" type="button">Tudo</button>
+          <button class="filter-chip" data-filter="movie" type="button">Filmes</button>
+          <button class="filter-chip" data-filter="series" type="button">Séries</button>
+        </div>
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">✳</div>
+          <h3>Estamos preparando a programação.</h3>
+          <p>O catálogo será carregado quando a integração com uma fonte autorizada estiver configurada.</p>
+          <span class="status-pill"><span></span> Plataforma em desenvolvimento</span>
+        </div>
+        <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
+      </section>
+
+      <section class="about-section" id="sobre">
+        <div>
+          <p class="eyebrow">PROJETO INDEPENDENTE</p>
+          <h2>Uma nova forma de<br>encontrar histórias.</h2>
+        </div>
+        <p>O UlvraFlix está sendo construído para reunir descoberta, organização e reprodução de conteúdo em uma experiência simples e consistente.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="brand footer-brand" href="/"><span class="brand-mark">U</span><span>ulvra<span class="brand-light">flix</span></span></a>
+      <span>© <span id="year"></span> UlvraFlix. Projeto em desenvolvimento.</span>
+      <span class="footer-status"><i></i> Sistema inicializado</span>
+    </footer>
+  </div>
+</body>
+</html>
