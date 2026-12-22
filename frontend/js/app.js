@@ -99,6 +99,12 @@ function renderCatalog() {
       poster.textContent = item.title.slice(0, 1).toUpperCase();
     }
 
+    const playMark = document.createElement("span");
+    playMark.className = "poster-play";
+    playMark.setAttribute("aria-hidden", "true");
+    playMark.innerHTML = '<svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg>';
+    poster.append(playMark);
+
     const info = document.createElement("div");
     info.className = "card-info";
     const title = document.createElement("h3");
