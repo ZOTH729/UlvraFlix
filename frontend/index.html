@@ -17,9 +17,9 @@
         <span>ulvra<span class="brand-light">flix</span></span>
       </a>
       <nav class="main-nav" aria-label="Navegação principal">
-        <a class="active" href="#inicio">Início</a>
-        <a href="#filmes">Filmes</a>
-        <a href="#series">Séries</a>
+        <a class="active" href="#inicio" data-home-link>Início</a>
+        <a href="#filmes" data-filter-link="movie">Filmes</a>
+        <a href="#series" data-filter-link="series">Séries</a>
       </nav>
       <div class="top-actions">
         <label class="search-box">
@@ -27,7 +27,7 @@
           <input id="searchInput" type="search" placeholder="Buscar títulos..." autocomplete="off">
           <kbd>/</kbd>
         </label>
-        <button class="avatar" type="button" aria-label="Perfil">Z</button>
+        <button class="avatar" type="button" aria-label="Perfil">U</button>
       </div>
     </header>
 
@@ -49,6 +49,35 @@
           <div class="art-caption">ULVRAFLIX <i>•</i> 001</div>
         </div>
         <div class="hero-index"><span>01</span><span class="index-line"></span><span>04</span></div>
+      </section>
+
+      <section class="detail-page" id="detailPage" hidden aria-live="polite">
+        <div class="detail-backdrop" id="detailBackdrop"></div>
+        <div class="detail-content">
+          <button class="back-button" id="backToCatalog" type="button">← Voltar ao catálogo</button>
+          <div class="detail-main">
+            <div class="detail-poster-wrap">
+              <img id="detailPoster" class="detail-poster" alt="">
+            </div>
+            <div class="detail-copy">
+              <p class="eyebrow" id="detailType">DETALHES DO TÍTULO</p>
+              <h1 id="detailTitle">Carregando...</h1>
+              <div class="detail-meta" id="detailMeta"></div>
+              <p class="detail-description" id="detailDescription">Buscando informações do título...</p>
+              <div class="detail-actions">
+                <button class="button button-primary" id="watchButton" type="button" disabled>▶ Assistir</button>
+                <button class="button button-ghost" id="detailBackButton" type="button">Voltar</button>
+              </div>
+              <p class="detail-status" id="detailStatus"></p>
+            </div>
+          </div>
+          <section class="episodes-section" id="episodesSection" hidden>
+            <div class="section-heading">
+              <div><p class="eyebrow">CONTINUE EXPLORANDO</p><h2>Episódios</h2></div>
+            </div>
+            <div class="episode-list" id="episodeList"></div>
+          </section>
+        </div>
       </section>
 
       <section class="catalog-section" id="catalogo">
